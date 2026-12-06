@@ -28,6 +28,14 @@ uv run dbt run --profiles-dir .dbt
 
 Los modelos se organizan en `models/bronce`, `models/plata` y `models/oro`.
 Bronce y plata se materializan como vistas; oro, como tablas.
+Los modelos de plata usan nombres de tabla singulares en español y traducen
+los nombres de las columnas. La tabla `resena` conserva solo la puntuación,
+el pedido y las fechas de creación y respuesta.
+La capa oro se materializa como tablas en el esquema `main_oro`: incluye las
+dimensiones `tiempo`, `producto_categoria`, `cliente` y `vendedor`, y los hechos
+`ventas` (un registro por artículo de pedido) y `calificacion` (un registro por
+reseña). El ticket medio se calcula como métrica agregada, no se repite por
+artículo.
 
 ## Notebook
 

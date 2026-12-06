@@ -1,0 +1,93 @@
+version: 2
+
+models:
+  - name: dim_tiempo
+    columns:
+      - name: id
+        data_tests:
+          - not_null
+          - unique
+  - name: dim_producto_categoria
+    columns:
+      - name: id
+        data_tests:
+          - not_null
+          - unique
+      - name: categoria
+        data_tests:
+          - not_null
+          - unique
+  - name: dim_cliente
+    columns:
+      - name: id
+        data_tests:
+          - not_null
+          - unique
+      - name: id_cliente
+        data_tests:
+          - not_null
+          - unique
+  - name: dim_vendedor
+    columns:
+      - name: id
+        data_tests:
+          - not_null
+          - unique
+      - name: id_vendedor
+        data_tests:
+          - not_null
+          - unique
+  - name: fact_ventas
+    columns:
+      - name: id_venta
+        data_tests:
+          - not_null
+          - unique
+      - name: id_tiempo
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_tiempo')
+                field: id
+      - name: id_producto_categoria
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_producto_categoria')
+                field: id
+      - name: id_cliente
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_cliente')
+                field: id
+      - name: id_vendedor
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vendedor')
+                field: id
+  - name: fact_calificacion
+    columns:
+      - name: id_calificacion
+        data_tests:
+          - not_null
+          - unique
+      - name: id_tiempo
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_tiempo')
+                field: id
+      - name: id_cliente
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_cliente')
+                field: id
