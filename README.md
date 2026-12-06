@@ -50,3 +50,22 @@ Los CSV de entrada se leen desde `data/` en el repositorio; las capas se guardan
 en `data_bronze/`, `data_plata/` y `data_oro/` dentro del repositorio. Los
 scripts de cada etapa deben importar de ese módulo las rutas de entrada y salida
 que necesiten.
+
+## Publicar Parquet en GitHub Releases
+
+El `Dockerfile` ejecuta la ingesta de bronce usando los CSV del repositorio.
+Al publicar un GitHub Release, el workflow `.github/workflows/generar-parquet.yml`
+construye la imagen, genera un Parquet por cada CSV y adjunta los archivos
+directamente al Release. También se puede volver a ejecutar manualmente desde
+la pestaña Actions indicando la etiqueta de un Release existente.
+
+Para probar el contenedor localmente:
+
+```bash
+docker build -t olist-bronce .
+mkdir -p data_bronze
+docker run --rm \
+  --user "$(id -u):$(id -g)" \
+  --mount "type=bind,source=$PWD/data_bronze,target=/app/data_bronze" \
+  olist-bronce
+```
