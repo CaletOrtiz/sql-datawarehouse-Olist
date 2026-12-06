@@ -33,9 +33,10 @@ los nombres de las columnas. La tabla `resena` conserva solo la puntuación,
 el pedido y las fechas de creación y respuesta.
 La capa oro se materializa como tablas en el esquema `main_oro`: incluye las
 dimensiones `tiempo`, `producto_categoria`, `cliente` y `vendedor`, y los hechos
-`ventas` (un registro por artículo de pedido) y `calificacion` (un registro por
-reseña). El ticket medio se calcula como métrica agregada, no se repite por
-artículo.
+`ventas` (un registro por pedido, categoría y vendedor, con precio y flete
+agregados) y `calificacion` (un registro por reseña). El número de línea del
+artículo no se interpreta como identificador de producto ni como cantidad. El
+ticket medio queda fuera de dbt para calcularse en consultas o reportes.
 
 ## Notebook
 

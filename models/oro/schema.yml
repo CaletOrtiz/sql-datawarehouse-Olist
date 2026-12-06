@@ -38,6 +38,7 @@ models:
           - not_null
           - unique
   - name: fact_ventas
+    description: Una fila por pedido, categoría de producto y vendedor. Precio y flete suman las líneas del grupo.
     columns:
       - name: id_venta
         data_tests:

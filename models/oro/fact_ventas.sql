@@ -3,34 +3,40 @@
 with lineas_venta as (
     select
         articulo.id_pedido,
-        articulo.numero_articulo,
         pedido.id_cliente,
         articulo.id_vendedor,
         coalesce(producto.categoria, 'sin_categoria') as categoria,
         pedido.fecha_compra,
         pedido.fecha_entrega_transportista,
         pedido.fecha_entrega_cliente,
-        articulo.precio,
-        articulo.valor_flete
+        sum(articulo.precio) as precio_total,
+        sum(articulo.valor_flete) as transporte_costo_total
     from {{ ref('articulo') }} as articulo
     inner join {{ ref('pedido') }} as pedido
         on articulo.id_pedido = pedido.id_pedido
     inner join {{ ref('producto') }} as producto
         on articulo.id_producto = producto.id_producto
+    group by
+        articulo.id_pedido,
+        pedido.id_cliente,
+        articulo.id_vendedor,
+        coalesce(producto.categoria, 'sin_categoria'),
+        pedido.fecha_compra,
+        pedido.fecha_entrega_transportista,
+        pedido.fecha_entrega_cliente
 )
 select
     row_number() over (
-        order by linea.id_pedido, linea.numero_articulo
+        order by linea.id_pedido, linea.categoria, linea.id_vendedor
     ) as id_venta,
     linea.id_pedido,
-    linea.numero_articulo,
     tiempo.id as id_tiempo,
     categoria.id as id_producto_categoria,
     cliente.id as id_cliente,
     vendedor.id as id_vendedor,
-    linea.precio as precio_total,
-    linea.valor_flete as transporte_costo_total,
-    linea.precio + linea.valor_flete as total_venta,
+    linea.precio_total,
+    linea.transporte_costo_total,
+    linea.precio_total + linea.transporte_costo_total as total_venta,
     date_diff(
         'day',
         cast(linea.fecha_compra as date),
