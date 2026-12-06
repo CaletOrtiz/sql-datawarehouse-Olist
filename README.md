@@ -33,3 +33,11 @@ Bronce y plata se materializan como vistas; oro, como tablas.
 
 Selecciona el entorno `.venv` como kernel de Python en Jupyter o VS Code. El
 entorno incluye `ipykernel`, DuckDB y Polars.
+
+## Rutas de los scripts de ingesta
+
+Las rutas compartidas por los scripts están definidas en `scripts/rutas.py`.
+Los CSV de entrada se leen desde `data/` en el repositorio; las capas se guardan
+en `data_bronze/`, `data_plata/` y `data_oro/` dentro del repositorio. Los
+scripts de cada etapa deben importar de ese módulo las rutas de entrada y salida
+que necesiten.
