@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Etiqueta de un Release existente para volver a generar los Parquet
+        description: Etiqueta exacta de un Release existente, por ejemplo v1.0.0
         required: true
         type: string
 
@@ -24,29 +24,29 @@ jobs:
         with:
           ref: ${{ github.event.release.tag_name || inputs.release_tag }}
 
-      - name: Construir imagen de ingesta
-        run: docker build --tag olist-bronce:${GITHUB_SHA} .
+      - name: Construir imagen del pipeline de oro
+        run: docker build --tag olist-oro:${GITHUB_SHA} .
 
-      - name: Generar archivos Parquet
+      - name: Generar y exportar Parquet de oro
         run: |
-          output_dir="$RUNNER_TEMP/data_bronze"
+          output_dir="$RUNNER_TEMP/data_oro"
           mkdir -p "$output_dir"
+          chmod 777 "$output_dir"
           docker run --rm \
-            --user "$(id -u):$(id -g)" \
-            --mount "type=bind,source=$output_dir,target=/app/data_bronze" \
-            "olist-bronce:$GITHUB_SHA"
+            --mount "type=bind,source=$output_dir,target=/app/data_oro" \
+            "olist-oro:$GITHUB_SHA"
 
-      - name: Comprobar archivos generados
+      - name: Comprobar los seis Parquet de oro
         run: |
-          expected="$(find data -maxdepth 1 -type f -name '*.csv' | wc -l)"
-          actual="$(find "$RUNNER_TEMP/data_bronze" -maxdepth 1 -type f -name '*.parquet' | wc -l)"
-          if [ "$expected" -eq 0 ] || [ "$actual" -ne "$expected" ]; then
-            echo "Se esperaban $expected Parquet, pero se generaron $actual."
-            exit 1
-          fi
-          echo "Se generaron $actual archivos Parquet."
+          for table in tiempo producto_categoria cliente vendedor ventas calificacion; do
+            if [ ! -f "$RUNNER_TEMP/data_oro/$table.parquet" ]; then
+              echo "No se genero data_oro/$table.parquet"
+              exit 1
+            fi
+          done
+          echo "Se generaron los seis Parquet de oro."
 
-      - name: Adjuntar Parquet al Release
+      - name: Adjuntar Parquet de oro al Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "$RELEASE_TAG" "$RUNNER_TEMP"/data_bronze/*.parquet --clobber
+        run: gh release upload "$RELEASE_TAG" "$RUNNER_TEMP"/data_oro/*.parquet --clobber

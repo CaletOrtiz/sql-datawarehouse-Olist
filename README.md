@@ -53,19 +53,20 @@ que necesiten.
 
 ## Publicar Parquet en GitHub Releases
 
-El `Dockerfile` ejecuta la ingesta de bronce usando los CSV del repositorio.
-Al publicar un GitHub Release, el workflow `.github/workflows/generar-parquet.yml`
-construye la imagen, genera un Parquet por cada CSV y adjunta los archivos
-directamente al Release. También se puede volver a ejecutar manualmente desde
-la pestaña Actions indicando la etiqueta de un Release existente.
+El `Dockerfile` ejecuta la ingesta, construye las capas plata y oro con dbt, y
+exporta las seis tablas de oro a `data_oro/` como Parquet. Al publicar un GitHub
+Release, el workflow `.github/workflows/generar-parquet.yml` construye la imagen
+y adjunta esos seis Parquet directamente al Release. También se puede volver a
+ejecutar manualmente desde la pestaña Actions indicando la etiqueta exacta de un
+Release existente (por ejemplo, `v1.0.0`).
 
 Para probar el contenedor localmente:
 
 ```bash
-docker build -t olist-bronce .
-mkdir -p data_bronze
+docker build -t olist-oro .
+mkdir -p data_oro
+chmod a+rwx data_oro
 docker run --rm \
-  --user "$(id -u):$(id -g)" \
-  --mount "type=bind,source=$PWD/data_bronze,target=/app/data_bronze" \
-  olist-bronce
+  --mount "type=bind,source=$PWD/data_oro,target=/app/data_oro" \
+  olist-oro
 ```
