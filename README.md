@@ -56,11 +56,10 @@ que necesiten.
 El `Dockerfile` ejecuta la ingesta, construye las capas plata y oro con dbt, y
 exporta las seis tablas de oro a `data_oro/` como Parquet. Al publicar un GitHub
 Release, el workflow `.github/workflows/generar-parquet.yml` construye la imagen
-y adjunta esos seis Parquet directamente al Release. Para repetirlo en un
-Release existente, ejecútalo manualmente desde Actions seleccionando la rama
-`main` en "Use workflow from" e indicando la etiqueta exacta del Release (por
-ejemplo, `v1.0.0`). Así se usa el pipeline actual, aunque el Release apunte a un
-commit anterior.
+y adjunta esos seis Parquet directamente al Release. También se ejecuta en cada
+push a `main` y actualiza los seis archivos del Release `parquet`. Para repetirlo
+en otro Release existente, ejecútalo manualmente desde Actions seleccionando la
+rama `main` en "Use workflow from" e indicando la etiqueta exacta de ese Release.
 
 Para probar el contenedor localmente:
 

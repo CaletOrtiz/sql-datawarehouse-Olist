@@ -1,6 +1,9 @@
 name: Generar Parquet y adjuntar al Release
 
 on:
+  push:
+    branches:
+      - main
   release:
     types: [published]
   workflow_dispatch:
@@ -17,7 +20,7 @@ jobs:
   generar-parquet:
     runs-on: ubuntu-latest
     env:
-      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag || 'parquet' }}
     steps:
       - name: Obtener el codigo de la version
         uses: actions/checkout@v4
