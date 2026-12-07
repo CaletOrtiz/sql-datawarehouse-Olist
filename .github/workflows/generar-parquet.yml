@@ -22,7 +22,7 @@ jobs:
       - name: Obtener el codigo de la version
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name || inputs.release_tag }}
+          ref: ${{ github.event.release.tag_name || github.ref }}
 
       - name: Construir imagen del pipeline de oro
         run: docker build --tag olist-oro:${GITHUB_SHA} .
